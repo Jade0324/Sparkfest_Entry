@@ -1,16 +1,39 @@
-# React + Vite
+# LORO — frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React 19 + Vite 8 + Tailwind CSS 4. See the [root README](../README.md) and [docs/](../docs/) for the full picture.
 
-Currently, two official plugins are available:
+```bash
+npm install
+npm run dev      # http://localhost:5173 (expects the backend on :8080)
+npm run lint     # oxlint
+npm run build    # production build → dist/
+```
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Point at another backend with `VITE_API_URL` (copy `.env.example` to `.env.local`).
 
-## React Compiler
+## Structure
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```
+src/
+├── App.jsx                 routes + phone frame
+├── context/AppContext.jsx  active child profile, settings, i18n `t()`
+├── pages/                  one file per screen (Session.jsx is the practice flow)
+├── components/ui.jsx       design-system pieces: Button, Loro, SpeechBubble, Card, …
+├── hooks/
+│   ├── useLoro.js              LORO's voice (Gemini TTS via backend → browser fallback)
+│   ├── useSpeechRecognition.js browser speech-to-text (en-US / fil-PH)
+│   ├── useAudioRecorder.js     16 kHz WAV capture for AI pronunciation scoring
+│   └── useAsync.js, useStartSession.js
+├── lib/                    api client, EN/TL strings, avatars, topics, WAV encoder
+└── assets/loro/            LORO poses (cut from the original sprite sheets) + animations
+public/words/               animated word art (apple1.webp …), referenced by the backend seed
+```
 
-## Expanding the Oxlint configuration
+The `<Loro pose="…">` component takes any file name in `assets/loro/` (`idle`, `hello`, `wave`, `talk`, `listen`, `think`, `cheer`, `laugh`, `thumbsup`, `wow`, `sing`, `sleep`, `fly`, `perch`, `search`, `curious`, `dizzy`, `walk`, `side`, `head`, plus `idle-anim` / `flap-anim`).
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## Scripts
+
+| Command | What it does |
+|---|---|
+| `node scripts/voice-pack.mjs [--dry-run] [--lang EN]` | Speaks every scripted LORO line once through the backend so it is cached (ElevenLabs voice + word timings). Run after changing LORO's lines, the seed words or the stories. |
+| `node scripts/generate-sfx.mjs --key-file <path>` | Generates the sound effects and music in `public/sfx/` with ElevenLabs (skips files that exist; `--force <name>` remakes one). |

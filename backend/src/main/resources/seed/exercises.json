@@ -1,0 +1,121 @@
+[
+  {
+    "targetWord": "Dog", "nativeWord": "Aso", "category": "Animals", "difficulty": 1, "emoji": "🐶", "phonemeFocus": "/d/",
+    "images": [null, null, null],
+    "syllables": ["Dog", "A·so"],
+    "en": [["What animal is this?", "Dog"], ["What is the dog doing?", "Dog is running"], ["Can you say a full sentence?", "The dog is eating a bone"]],
+    "tl": [["Anong hayop ito?", "Aso"], ["Ano ang ginagawa ng aso?", "Tumatakbo ang aso"], ["Kaya mo bang sabihin nang buo?", "Kumakain ng buto ang aso"]]
+  },
+  {
+    "targetWord": "Cat", "nativeWord": "Pusa", "category": "Animals", "difficulty": 1, "emoji": "🐱", "phonemeFocus": "/k/",
+    "images": ["/words/cat1.webp", "/words/cat2.webp", "/words/cat3.webp"],
+    "syllables": ["Cat", "Pu·sa"],
+    "en": [["What animal is this?", "Cat"], ["What is the cat doing?", "Cat is sleeping"], ["Can you say a full sentence?", "The cat is drinking milk"]],
+    "tl": [["Anong hayop ito?", "Pusa"], ["Ano ang ginagawa ng pusa?", "Natutulog ang pusa"], ["Kaya mo bang sabihin nang buo?", "Umiinom ng gatas ang pusa"]]
+  },
+  {
+    "targetWord": "Rabbit", "nativeWord": "Kuneho", "category": "Animals", "difficulty": 1, "emoji": "🐰", "phonemeFocus": "/r/",
+    "images": [null, null, null],
+    "syllables": ["Rab·bit", "Ku·ne·ho"],
+    "en": [["What animal is this?", "Rabbit"], ["What is the rabbit doing?", "Rabbit is hopping"], ["Can you say a full sentence?", "The rabbit is eating a carrot"]],
+    "tl": [["Anong hayop ito?", "Kuneho"], ["Ano ang ginagawa ng kuneho?", "Tumatalon ang kuneho"], ["Kaya mo bang sabihin nang buo?", "Kumakain ng karot ang kuneho"]]
+  },
+  {
+    "targetWord": "Bird", "nativeWord": "Ibon", "category": "Animals", "difficulty": 1, "emoji": "🐦", "phonemeFocus": "/b/",
+    "images": ["/words/bird1.webp", "/words/bird2.webp", "/words/bird1.webp"],
+    "syllables": ["Bird", "I·bon"],
+    "en": [["What animal is this?", "Bird"], ["What is the bird doing?", "Bird is flying"], ["Can you say a full sentence?", "The bird is in the tree"]],
+    "tl": [["Anong hayop ito?", "Ibon"], ["Ano ang ginagawa ng ibon?", "Lumilipad ang ibon"], ["Kaya mo bang sabihin nang buo?", "Nasa puno ang ibon"]]
+  },
+  {
+    "targetWord": "Fish", "nativeWord": "Isda", "category": "Animals", "difficulty": 1, "emoji": "🐟", "phonemeFocus": "/f/",
+    "images": [null, null, null],
+    "syllables": ["Fish", "Is·da"],
+    "en": [["What animal is this?", "Fish"], ["What is the fish doing?", "Fish is swimming"], ["Can you say a full sentence?", "The fish is in the water"]],
+    "tl": [["Anong hayop ito?", "Isda"], ["Ano ang ginagawa ng isda?", "Lumalangoy ang isda"], ["Kaya mo bang sabihin nang buo?", "Nasa tubig ang isda"]]
+  },
+  {
+    "targetWord": "Lion", "nativeWord": "Leon", "category": "Animals", "difficulty": 2, "emoji": "🦁", "phonemeFocus": "/l/",
+    "images": [null, null, null],
+    "syllables": ["Li·on", "Le·on"],
+    "en": [["What animal is this?", "Lion"], ["What is the lion doing?", "Lion is roaring"], ["Can you say a full sentence?", "The lion is very strong"]],
+    "tl": [["Anong hayop ito?", "Leon"], ["Ano ang ginagawa ng leon?", "Umuungal ang leon"], ["Kaya mo bang sabihin nang buo?", "Napakalakas ng leon"]]
+  },
+  {
+    "targetWord": "Frog", "nativeWord": "Palaka", "category": "Animals", "difficulty": 2, "emoji": "🐸", "phonemeFocus": "/fr/",
+    "images": [null, null, null],
+    "syllables": ["Frog", "Pa·la·ka"],
+    "en": [["What animal is this?", "Frog"], ["What is the frog doing?", "Frog is jumping"], ["Can you say a full sentence?", "The frog is on a leaf"]],
+    "tl": [["Anong hayop ito?", "Palaka"], ["Ano ang ginagawa ng palaka?", "Tumatalon ang palaka"], ["Kaya mo bang sabihin nang buo?", "Nasa dahon ang palaka"]]
+  },
+  {
+    "targetWord": "Apple", "nativeWord": "Mansanas", "category": "Fruits", "difficulty": 1, "emoji": "🍎", "phonemeFocus": "/p/",
+    "images": ["/words/apple1.webp", "/words/apple2.webp", "/words/apple3.webp"],
+    "syllables": ["Ap·ple", "Man·sa·nas"],
+    "en": [["What fruit is this?", "Apple"], ["What is the color of the apple?", "Red apple"], ["Can you describe the apple in a sentence?", "The apple is red and sweet"]],
+    "tl": [["Anong prutas ito?", "Mansanas"], ["Anong kulay ng mansanas?", "Pulang mansanas"], ["Ilarawan ang mansanas sa isang pangungusap.", "Pula at matamis ang mansanas"]]
+  },
+  {
+    "targetWord": "Banana", "nativeWord": "Saging", "category": "Fruits", "difficulty": 1, "emoji": "🍌", "phonemeFocus": "/b/",
+    "images": ["/words/banana1.webp", "/words/banana2.webp", "/words/banana1.webp"],
+    "syllables": ["Ba·na·na", "Sa·ging"],
+    "en": [["What fruit is this?", "Banana"], ["What is the color of the banana?", "Yellow banana"], ["Can you describe the banana in a sentence?", "The banana is yellow and sweet"]],
+    "tl": [["Anong prutas ito?", "Saging"], ["Anong kulay ng saging?", "Dilaw na saging"], ["Ilarawan ang saging sa isang pangungusap.", "Dilaw at matamis ang saging"]]
+  },
+  {
+    "targetWord": "Mango", "nativeWord": "Mangga", "category": "Fruits", "difficulty": 1, "emoji": "🥭", "phonemeFocus": "/m/",
+    "images": [null, null, null],
+    "syllables": ["Man·go", "Mang·ga"],
+    "en": [["What fruit is this?", "Mango"], ["What is the color of the mango?", "Yellow mango"], ["Can you describe the mango in a sentence?", "The mango is yellow and juicy"]],
+    "tl": [["Anong prutas ito?", "Mangga"], ["Anong kulay ng mangga?", "Dilaw na mangga"], ["Ilarawan ang mangga sa isang pangungusap.", "Dilaw at makatas ang mangga"]]
+  },
+  {
+    "targetWord": "Orange", "nativeWord": "Dalandan", "category": "Fruits", "difficulty": 1, "emoji": "🍊", "phonemeFocus": "/dʒ/",
+    "images": [null, null, null],
+    "syllables": ["Or·ange", "Da·lan·dan"],
+    "en": [["What fruit is this?", "Orange"], ["What is the color of the orange?", "Orange fruit"], ["Can you describe the orange in a sentence?", "The orange is round and sour"]],
+    "tl": [["Anong prutas ito?", "Dalandan"], ["Anong hugis ng dalandan?", "Bilog na dalandan"], ["Ilarawan ang dalandan sa isang pangungusap.", "Bilog at maasim ang dalandan"]]
+  },
+  {
+    "targetWord": "Grapes", "nativeWord": "Ubas", "category": "Fruits", "difficulty": 1, "emoji": "🍇", "phonemeFocus": "/gr/",
+    "images": [null, null, null],
+    "syllables": ["Grapes", "U·bas"],
+    "en": [["What fruit is this?", "Grapes"], ["What is the color of the grapes?", "Purple grapes"], ["Can you describe the grapes in a sentence?", "The grapes are purple and small"]],
+    "tl": [["Anong prutas ito?", "Ubas"], ["Anong kulay ng ubas?", "Lilang ubas"], ["Ilarawan ang ubas sa isang pangungusap.", "Lila at maliliit ang ubas"]]
+  },
+  {
+    "targetWord": "Ball", "nativeWord": "Bola", "category": "Things", "difficulty": 1, "emoji": "🏀", "phonemeFocus": "/b/",
+    "images": ["/words/ball1.webp", "/words/ball2.webp", "/words/ball3.webp"],
+    "syllables": ["Ball", "Bo·la"],
+    "en": [["What is this?", "Ball"], ["Is the ball big or small?", "Big ball"], ["What is the color of the ball? Say it in a sentence.", "The ball is blue"]],
+    "tl": [["Ano ito?", "Bola"], ["Malaki ba o maliit ang bola?", "Malaking bola"], ["Anong kulay ng bola? Sabihin nang buo.", "Asul ang bola"]]
+  },
+  {
+    "targetWord": "Water", "nativeWord": "Tubig", "category": "Things", "difficulty": 1, "emoji": "💧", "phonemeFocus": "/w/",
+    "images": [null, null, null],
+    "syllables": ["Wa·ter", "Tu·big"],
+    "en": [["What is this?", "Water"], ["Is there a lot of water?", "Cold water"], ["Can you describe the water in a sentence?", "The water is cold and clean"]],
+    "tl": [["Ano ito?", "Tubig"], ["Malamig ba ang tubig?", "Malamig na tubig"], ["Ilarawan ang tubig sa isang pangungusap.", "Malamig at malinis ang tubig"]]
+  },
+  {
+    "targetWord": "House", "nativeWord": "Bahay", "category": "Things", "difficulty": 1, "emoji": "🏠", "phonemeFocus": "/h/",
+    "images": [null, null, null],
+    "syllables": ["House", "Ba·hay"],
+    "en": [["What is this?", "House"], ["Is the house big or small?", "Big house"], ["What is the color of the house? Say it in a sentence.", "The house is blue"]],
+    "tl": [["Ano ito?", "Bahay"], ["Malaki ba o maliit ang bahay?", "Malaking bahay"], ["Anong kulay ng bahay? Sabihin nang buo.", "Asul ang bahay"]]
+  },
+  {
+    "targetWord": "Car", "nativeWord": "Kotse", "category": "Things", "difficulty": 1, "emoji": "🚗", "phonemeFocus": "/k/",
+    "images": ["/words/car1.webp", "/words/car2.webp", "/words/car1.webp"],
+    "syllables": ["Car", "Kot·se"],
+    "en": [["What is this?", "Car"], ["Is the car big or small?", "Fast car"], ["What is the color of the car? Say it in a sentence.", "The car is red"]],
+    "tl": [["Ano ito?", "Kotse"], ["Mabilis ba ang kotse?", "Mabilis na kotse"], ["Anong kulay ng kotse? Sabihin nang buo.", "Pula ang kotse"]]
+  },
+  {
+    "targetWord": "Book", "nativeWord": "Aklat", "category": "Things", "difficulty": 1, "emoji": "📚", "phonemeFocus": "/b/",
+    "images": [null, null, null],
+    "syllables": ["Book", "Ak·lat"],
+    "en": [["What is this?", "Book"], ["Is the book big or small?", "New book"], ["Where is the book? Say it in a sentence.", "The book is on the table"]],
+    "tl": [["Ano ito?", "Aklat"], ["Bago ba ang aklat?", "Bagong aklat"], ["Nasaan ang aklat? Sabihin nang buo.", "Nasa mesa ang aklat"]]
+  }
+]

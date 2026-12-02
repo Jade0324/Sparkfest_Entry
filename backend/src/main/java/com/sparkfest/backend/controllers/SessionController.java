@@ -1,6 +1,8 @@
 package com.sparkfest.backend.controllers;
 
-import com.sparkfest.backend.dtos.session.*;
+import com.sparkfest.backend.dtos.session.SessionDetailResponse;
+import com.sparkfest.backend.dtos.session.SessionSummaryResponse;
+import com.sparkfest.backend.dtos.session.StartSessionRequest;
 import com.sparkfest.backend.services.SessionService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -15,26 +17,26 @@ public class SessionController {
 
     private final SessionService sessionService;
 
-    /** POST /api/v1/sessions — start a new session */
+    /** Start a session. Omit exerciseIds for "Practice for me". */
     @PostMapping
-    public ResponseEntity<SessionDetailResponse> startSession(
-            @Valid @RequestBody StartSessionRequest request) {
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(sessionService.startSession(request));
+    public ResponseEntity<SessionDetailResponse> startSession(@Valid @RequestBody StartSessionRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(sessionService.startSession(request));
     }
 
-    /** GET /api/v1/sessions/{sessionId} — fetch full session state */
     @GetMapping("/{sessionId}")
-    public ResponseEntity<SessionDetailResponse> getSession(
-            @PathVariable Long sessionId) {
-        return ResponseEntity.ok(sessionService.getSession(sessionId));
+    public SessionDetailResponse getSession(@PathVariable Long sessionId) {
+        return sessionService.getSession(sessionId);
     }
 
-    /** PATCH /api/v1/sessions/{sessionId}/complete — finish session */
+    /** Finish: computes score, stars and newly mastered words. */
     @PatchMapping("/{sessionId}/complete")
-    public ResponseEntity<SessionSummaryResponse> completeSession(
-            @PathVariable Long sessionId) {
-        return ResponseEntity.ok(sessionService.completeSession(sessionId));
+    public SessionSummaryResponse completeSession(@PathVariable Long sessionId) {
+        return sessionService.completeSession(sessionId);
+    }
+
+    /** The child left before finishing. */
+    @PatchMapping("/{sessionId}/cancel")
+    public SessionDetailResponse cancelSession(@PathVariable Long sessionId) {
+        return sessionService.cancelSession(sessionId);
     }
 }

@@ -1,28 +1,27 @@
 package com.sparkfest.backend.dtos.exercise;
 
+import com.sparkfest.backend.models.Language;
 import lombok.Builder;
-import lombok.Data;
 
-@Data
+import java.util.List;
+
 @Builder
-public class ExerciseResponse {
-    private Long id;
-    private String targetWord;
-    private String phonemeFocus;
-    private Short difficulty;
-    private String mediaUrl;
-    private String instructions;
-
-    // Level progression
-    private String level1Prompt;
-    private String level1Text;
-    private String level1ImageUrl;
-
-    private String level2Prompt;
-    private String level2Text;
-    private String level2ImageUrl;
-
-    private String level3Prompt;
-    private String level3Text;
-    private String level3ImageUrl;
+public record ExerciseResponse(
+        Long id,
+        /** English target word (stable identifier for humans). */
+        String targetWord,
+        /** Tagalog word. */
+        String nativeWord,
+        /** The word in the requested language. */
+        String word,
+        /** {@code word} split into parts for hints, e.g. "Ba·na·na". */
+        String syllables,
+        Language language,
+        String category,
+        String emoji,
+        Short difficulty,
+        String phonemeFocus,
+        String instructions,
+        boolean active,
+        List<LevelResponse> levels) {
 }

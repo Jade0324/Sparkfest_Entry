@@ -1,107 +1,108 @@
-import React, { useState } from 'react';
-import GetStarted   from './components/GetStarted';
-import Login        from './components/Login';
-import Home         from './components/Home';
-import TopicPicker  from './components/TopicPicker';
-import WordPicker   from './components/WordPicker';
-import LearningSession from './components/LearningSession';
-import Settings     from './components/Settings';
-import Progress     from './components/Progress';
-import Dictionary   from './components/Dictionary';
+import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
+import { useApp } from './context/AppContext';
+import { BottomNav, LoadingLoro, Screen } from './components/ui';
+import Welcome from './pages/Welcome';
+import Profiles from './pages/Profiles';
+import ProfileForm from './pages/ProfileForm';
+import Home from './pages/Home';
+import Topics from './pages/Topics';
+import Words from './pages/Words';
+import Session from './pages/Session';
+import WordBook from './pages/WordBook';
+import Progress from './pages/Progress';
+import Settings from './pages/Settings';
+import Stories from './pages/Stories';
+import StoryPlayer from './pages/StoryPlayer';
+import Stickers from './pages/Stickers';
+import ParentCorner from './pages/parents/ParentCorner';
+import { Certificate, PrintColour, PrintReport } from './pages/parents/PrintPages';
+import MakeScene from './pages/MakeScene';
+import { ColouringBook, ColouringPage } from './pages/Colouring';
+import ArtGallery from './pages/ArtGallery';
 
-const API      = 'http://localhost:8080/api/v1';
-const CHILD_ID = 1;
-
-export default function App() {
-  const [currentScreen,      setCurrentScreen]      = useState('getStarted');
-  const [sessionId,          setSessionId]          = useState(null);
-  const [practiceExerciseId, setPracticeExerciseId] = useState(null);
-  const [selectedCategory,   setSelectedCategory]   = useState(null);
-  // where LearningSession returns after summary: 'wordPicker' | 'home'
-  const [sessionOrigin,      setSessionOrigin]      = useState('wordPicker');
-
-  // Called from Dictionary "Practice Now" button
-  const handlePracticeWord = async (exerciseId) => {
-    try {
-      const res = await fetch(`${API}/sessions`, {
-        method:  'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body:    JSON.stringify({ childId: CHILD_ID, exerciseIds: [exerciseId] }),
-      });
-      if (!res.ok) throw new Error();
-      const session = await res.json();
-      localStorage.setItem('lastSessionId', String(session.id));
-      setPracticeExerciseId(exerciseId);
-      setSessionOrigin('home');       // Practice Now returns to Home, not the picker
-      setSessionId(session.id);
-      setCurrentScreen('learning');
-    } catch {
-      setCurrentScreen('home');
-    }
-  };
-
-  const afterSession = () =>
-    setCurrentScreen(sessionOrigin === 'wordPicker' ? 'wordPicker' : 'home');
-
+/** Phone-sized stage on desktop, full screen on phones. */
+function PhoneFrame({ children }) {
   return (
-    <div className="min-h-screen bg-gray-200 flex items-center justify-center p-4">
-      <div className="w-full max-w-[390px] h-[844px] bg-white rounded-[40px] shadow-2xl relative overflow-hidden border-[8px] border-gray-900">
-
-        {currentScreen === 'getStarted' && (
-          <GetStarted onNext={() => setCurrentScreen('login')} />
-        )}
-        {currentScreen === 'login' && (
-          <Login onLogin={() => setCurrentScreen('home')} />
-        )}
-        {currentScreen === 'home' && (
-          <Home
-            onStartSession={() => setCurrentScreen('topicPicker')}
-            onOpenProgress={() => setCurrentScreen('progress')}
-            onOpenDictionary={() => setCurrentScreen('dictionary')}
-            onOpenAccount={() => setCurrentScreen('settings')}
-          />
-        )}
-        {currentScreen === 'topicPicker' && (
-          <TopicPicker
-            onBack={() => setCurrentScreen('home')}
-            onPickCategory={(cat) => {
-              setSelectedCategory(cat);
-              setCurrentScreen('wordPicker');
-            }}
-          />
-        )}
-        {currentScreen === 'wordPicker' && (
-          <WordPicker
-            category={selectedCategory}
-            onBack={() => setCurrentScreen('topicPicker')}
-            onStartSession={(id) => {
-              setSessionOrigin('wordPicker');
-              setSessionId(id);
-              setCurrentScreen('learning');
-            }}
-          />
-        )}
-        {currentScreen === 'progress' && (
-          <Progress onBack={() => setCurrentScreen('home')} />
-        )}
-        {currentScreen === 'learning' && (
-          <LearningSession
-            sessionId={sessionId}
-            onComplete={afterSession}
-            onBack={afterSession}
-          />
-        )}
-        {currentScreen === 'dictionary' && (
-          <Dictionary
-            onBack={() => setCurrentScreen('home')}
-            onPractice={handlePracticeWord}
-          />
-        )}
-        {currentScreen === 'settings' && (
-          <Settings onBack={() => setCurrentScreen('home')} />
-        )}
-
+    <div className="flex h-dvh w-full items-center justify-center bg-[radial-gradient(circle_at_20%_10%,#dcebff,transparent_45%),radial-gradient(circle_at_85%_90%,#fff3cc,transparent_40%)] bg-cream sm:p-6">
+      <div className="relative h-full w-full overflow-hidden bg-cream sm:h-[min(880px,calc(100dvh-3rem))] sm:w-[410px] sm:rounded-[3rem] sm:border-[10px] sm:border-ink sm:shadow-[0_30px_80px_-20px_rgba(27,37,80,0.45)]">
+        {children}
       </div>
     </div>
+  );
+}
+
+/** Screens that need an active child profile. */
+function RequireChild() {
+  const { childId, child, childLoading } = useApp();
+  if (!childId) return <Navigate to="/profiles" replace />;
+  if (childLoading && !child) {
+    return (
+      <Screen>
+        <LoadingLoro />
+      </Screen>
+    );
+  }
+  if (!child) return <Navigate to="/profiles" replace />;
+  return <Outlet />;
+}
+
+function WithNav() {
+  return (
+    <>
+      <Outlet />
+      <BottomNav />
+    </>
+  );
+}
+
+function StartRoute() {
+  const { childId } = useApp();
+  return childId ? <Navigate to="/home" replace /> : <Welcome />;
+}
+
+export default function App() {
+  // Printable pages (report, certificates) use the whole page, not the phone frame.
+  const path = useLocation().pathname;
+  if (path === '/art') return <ArtGallery />;
+  if (path.startsWith('/print/')) {
+    return (
+      <Routes>
+        <Route element={<RequireChild />}>
+          <Route path="/print/report" element={<PrintReport />} />
+          <Route path="/print/certificate" element={<Certificate />} />
+          <Route path="/print/colour/:word" element={<PrintColour />} />
+        </Route>
+      </Routes>
+    );
+  }
+  return (
+    <PhoneFrame>
+      <Routes>
+        <Route path="/" element={<StartRoute />} />
+        <Route path="/welcome" element={<Welcome />} />
+        <Route path="/profiles" element={<Profiles />} />
+        <Route path="/profiles/new" element={<ProfileForm />} />
+        <Route path="/profiles/:id/edit" element={<ProfileForm />} />
+        <Route element={<RequireChild />}>
+          <Route element={<WithNav />}>
+            <Route path="/home" element={<Home />} />
+            <Route path="/learn" element={<Topics />} />
+            <Route path="/learn/:category" element={<Words />} />
+            <Route path="/words" element={<WordBook />} />
+            <Route path="/progress" element={<Progress />} />
+          </Route>
+          <Route path="/settings" element={<Settings />} />
+          <Route path="/stories" element={<Stories />} />
+          <Route path="/stories/:storyId" element={<StoryPlayer />} />
+          <Route path="/stickers" element={<Stickers />} />
+          <Route path="/parents" element={<ParentCorner />} />
+          <Route path="/play/scene" element={<MakeScene />} />
+          <Route path="/play/colour" element={<ColouringBook />} />
+          <Route path="/play/colour/:word" element={<ColouringPage />} />
+          <Route path="/practice/:sessionId" element={<Session />} />
+        </Route>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </PhoneFrame>
   );
 }

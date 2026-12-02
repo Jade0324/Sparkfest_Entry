@@ -1,2 +1,14 @@
+# Copy to application-local.properties (gitignored) and fill in your values.
+
+spring.datasource.url=jdbc:mysql://localhost:3306/sparkfest_db?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC
+spring.datasource.username=root
+spring.datasource.password=YOUR_MYSQL_PASSWORD
+spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
+spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.MySQLDialect
+spring.jpa.hibernate.ddl-auto=update
+
+# Google AI Studio key — powers LORO's voice and pronunciation feedback
 gemini.api.key=YOUR_GEMINI_API_KEY_HERE
-gemini.api.url=https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent
+
+# ElevenLabs — LORO's main voice (optional; without it LORO uses the Gemini voice)
+elevenlabs.api.key=YOUR_ELEVENLABS_API_KEY

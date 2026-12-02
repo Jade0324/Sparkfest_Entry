@@ -1,16 +1,20 @@
 package com.sparkfest.backend.dtos.dictionary;
 
+import com.sparkfest.backend.models.Language;
 import lombok.Builder;
-import lombok.Data;
+
+import java.math.BigDecimal;
 import java.util.List;
 
-@Data
 @Builder
-public class DictionaryResponse {
-
-    private Long childId;
-    private int totalWords;
-    private int masteredWords;
-    private int highPriorityCount;
-    private List<DictionaryEntryResponse> entries;
+public record DictionaryResponse(
+        Long childId,
+        Language language,
+        int totalWords,
+        int practicedWords,
+        int learningWords,
+        int masteredWords,
+        int highPriorityCount,
+        BigDecimal averageScore,
+        List<DictionaryEntryResponse> entries) {
 }

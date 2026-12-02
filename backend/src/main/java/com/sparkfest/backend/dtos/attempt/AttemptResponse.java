@@ -1,26 +1,32 @@
 package com.sparkfest.backend.dtos.attempt;
 
+import com.sparkfest.backend.models.Language;
 import lombok.Builder;
-import lombok.Data;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-@Data
 @Builder
-public class AttemptResponse {
-
-    private Long id;
-    private Long sessionId;
-    private Long exerciseId;
-    private String targetWord;
-    private String nativeWord;
-    private Short attemptNumber;
-    private String transcript;
-    private String audioUrl;
-    private BigDecimal accuracyScore;
-    private String aiFeedback;
-    private String aiFeedbackAudioUrl;
-    private Boolean passed;
-    private LocalDateTime recordedAt;
-    private LocalDateTime evaluatedAt;
+public record AttemptResponse(
+        Long id,
+        Long sessionId,
+        Long exerciseId,
+        String targetWord,
+        Integer level,
+        Language language,
+        String targetText,
+        Short attemptNumber,
+        String transcript,
+        BigDecimal transcriptScore,
+        BigDecimal aiScore,
+        /** Final score: AI score when evaluated, otherwise transcript score. */
+        BigDecimal accuracyScore,
+        Boolean passed,
+        /** True when Gemini evaluated the audio. */
+        boolean evaluated,
+        String heardText,
+        String aiFeedback,
+        String aiTip,
+        LocalDateTime recordedAt,
+        LocalDateTime evaluatedAt) {
 }

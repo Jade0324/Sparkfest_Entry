@@ -1,2 +1,16 @@
-
+# Secrets / local config
 backend/src/main/resources/application-local.properties
+.env
+.env.*
+!.env.example
+
+# Dependencies & build output
+node_modules/
+target/
+dist/
+
+# Logs & OS / editor noise
+*.log
+.DS_Store
+Thumbs.db
+.idea/
