@@ -1,1 +1,164 @@
 @import "tailwindcss";
+@import "@fontsource-variable/fredoka";
+@import "@fontsource-variable/nunito";
+
+/* ═══════════════════════════════════════════════════════════
+   LORO design tokens — colours pulled from LORO himself:
+   sky-blue feathers, mango beak, sunny/coral/leaf wing tips.
+   ═══════════════════════════════════════════════════════════ */
+@theme {
+  --font-display: "Fredoka Variable", ui-rounded, "Segoe UI Rounded", system-ui, sans-serif;
+  --font-sans: "Nunito Variable", ui-rounded, system-ui, sans-serif;
+
+  --color-ink: #1b2550;
+  --color-ink-soft: #4a5480;
+  --color-cream: #fff8ec;
+  --color-cloud: #eef4ff;
+
+  --color-loro: #1f7ae0;
+  --color-loro-dark: #1259ad;
+  --color-loro-light: #dcebff;
+  --color-sun: #ffc93c;
+  --color-sun-dark: #d9a210;
+  --color-sun-light: #fff3cc;
+  --color-mango: #ff9f1c;
+  --color-mango-dark: #d47a00;
+  --color-mango-light: #ffe8c7;
+  --color-coral: #ff5a5f;
+  --color-coral-dark: #d63a40;
+  --color-coral-light: #ffe0e1;
+  --color-leaf: #2bb673;
+  --color-leaf-dark: #1b8a54;
+  --color-leaf-light: #d7f5e6;
+  --color-grape: #8b5cf6;
+  --color-grape-dark: #6a3fd6;
+  --color-grape-light: #ece4ff;
+
+  --radius-blob: 2rem;
+
+  --animate-float: float 3.2s ease-in-out infinite;
+  --animate-pop: pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  --animate-wiggle: wiggle 0.6s ease-in-out;
+  --animate-rise: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-ring: ring 1.4s ease-out infinite;
+  --animate-shake: shake 0.5s ease-in-out;
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(-1deg); }
+    50% { transform: translateY(-8px) rotate(1deg); }
+  }
+  @keyframes pop {
+    0% { transform: scale(0.6); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  @keyframes wiggle {
+    0%, 100% { transform: rotate(0); }
+    25% { transform: rotate(-6deg); }
+    75% { transform: rotate(6deg); }
+  }
+  @keyframes rise {
+    0% { transform: translateY(18px); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+  }
+  @keyframes ring {
+    0% { transform: scale(1); opacity: 0.55; }
+    100% { transform: scale(1.9); opacity: 0; }
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-6px); }
+    40%, 80% { transform: translateX(6px); }
+  }
+}
+
+@layer base {
+  html, body, #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-cream font-sans text-ink antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  h1, h2, h3, h4, button {
+    @apply font-display;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-loro);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  /* Chunky "press-down" button: colour + darker base that collapses on press */
+  .btn-3d {
+    @apply relative inline-flex select-none items-center justify-center gap-2 rounded-2xl
+      font-display font-semibold tracking-wide transition-[transform,box-shadow,filter] duration-100
+      disabled:cursor-not-allowed disabled:opacity-50;
+    box-shadow: 0 6px 0 0 var(--btn-shadow, rgba(27, 37, 80, 0.25));
+  }
+  .btn-3d:not(:disabled):active {
+    transform: translateY(5px);
+    box-shadow: 0 1px 0 0 var(--btn-shadow, rgba(27, 37, 80, 0.25));
+  }
+  .btn-3d:not(:disabled):hover {
+    filter: brightness(1.05);
+  }
+
+  /* Sticker card: white, thick soft outline, offset shadow */
+  .sticker {
+    @apply rounded-[1.75rem] border-2 border-ink/8 bg-white;
+    box-shadow: 0 6px 0 0 rgba(27, 37, 80, 0.08);
+  }
+
+  /* Dotted paper background */
+  .paper {
+    background-color: var(--color-cream);
+    background-image: radial-gradient(rgba(27, 37, 80, 0.06) 1.2px, transparent 1.2px);
+    background-size: 18px 18px;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* A sticker that peels in and slaps down with a tilt */
+  .sticker-peel {
+    animation: sticker-peel 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+
+  /* Treasure chest bouncing before it's opened */
+  .chest-bounce {
+    animation: chest-bounce 1.2s ease-in-out infinite;
+  }
+}
+
+@keyframes sticker-peel {
+  0% { transform: scale(0.2) rotate(-40deg); opacity: 0; }
+  60% { transform: scale(1.15) rotate(calc(var(--tilt, 0deg) * -1)); opacity: 1; }
+  100% { transform: scale(1) rotate(var(--tilt, 0deg)); }
+}
+@keyframes chest-bounce {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  20% { transform: translateY(-6px) rotate(-6deg); }
+  40% { transform: translateY(0) rotate(5deg); }
+  60% { transform: translateY(-3px) rotate(-3deg); }
+}
+@keyframes pulse-soft {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+@keyframes boat-bob {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-5px) rotate(3deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

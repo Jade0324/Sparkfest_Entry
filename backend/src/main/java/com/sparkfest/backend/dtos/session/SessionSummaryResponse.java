@@ -1,19 +1,27 @@
 package com.sparkfest.backend.dtos.session;
 
 import lombok.Builder;
-import lombok.Data;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
-@Data
 @Builder
-public class SessionSummaryResponse {
-
-    private Long id;
-    private String status;
-    private BigDecimal totalScore;
-    private LocalDateTime startedAt;
-    private LocalDateTime completedAt;
-    private int exerciseCount;
-    private int attemptCount;
+public record SessionSummaryResponse(
+        Long id,
+        String status,
+        String mode,
+        /** e.g. "Bird", "Apple & Banana", "Practice for me". */
+        String title,
+        String emoji,
+        BigDecimal totalScore,
+        short stars,
+        LocalDateTime startedAt,
+        LocalDateTime completedAt,
+        int exerciseCount,
+        long attemptCount,
+        /** Words whose 3rd level was passed for the first time in this session. */
+        List<String> newlyMastered,
+        /** Child's streak after this session (only on completion). */
+        Integer currentStreak) {
 }

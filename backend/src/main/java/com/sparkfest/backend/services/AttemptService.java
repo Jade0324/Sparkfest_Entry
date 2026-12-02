@@ -2,119 +2,169 @@ package com.sparkfest.backend.services;
 
 import com.sparkfest.backend.dtos.attempt.AttemptResponse;
 import com.sparkfest.backend.dtos.attempt.SubmitAttemptRequest;
-import com.sparkfest.backend.models.Attempt;
-import com.sparkfest.backend.models.Exercise;
-import com.sparkfest.backend.models.Session;
+import com.sparkfest.backend.exceptions.ResourceNotFoundException;
+import com.sparkfest.backend.mappers.DtoMapper;
+import com.sparkfest.backend.models.*;
 import com.sparkfest.backend.repositories.AttemptRepository;
 import com.sparkfest.backend.repositories.ExerciseRepository;
 import com.sparkfest.backend.repositories.SessionRepository;
-import jakarta.persistence.EntityNotFoundException;
-import lombok.RequiredArgsConstructor;
+import com.sparkfest.backend.support.Scoring;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
+import java.time.LocalDateTime;
+import java.util.Base64;
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.Optional;
 
+/**
+ * Scores and records one spoken try:
+ * <ol>
+ *   <li>validate the session/exercise/level and resolve the exact target text;</li>
+ *   <li>score the browser transcript against it (instant, free);</li>
+ *   <li>if audio was sent, ask Gemini for a pronunciation score + feedback
+ *       (outside any DB transaction — it takes a few seconds);</li>
+ *   <li>final score = AI score when available, else transcript score; pass ≥ 70.</li>
+ * </ol>
+ * Audio is used only for evaluation and is never stored.
+ */
 @Slf4j
 @Service
-@RequiredArgsConstructor
 public class AttemptService {
 
-        private final AttemptRepository attemptRepository;
-        private final SessionRepository sessionRepository;
-        private final ExerciseRepository exerciseRepository;
+    private final AttemptRepository attemptRepository;
+    private final SessionRepository sessionRepository;
+    private final ExerciseRepository exerciseRepository;
+    private final GeminiService geminiService;
+    private final VoiceDiaryService voiceDiary;
+    private final DtoMapper mapper;
+    private final TransactionTemplate readTx;
+    private final TransactionTemplate writeTx;
 
-        // ── GET all attempts for a session (used by Dictionary) ───────────────────
-        @Transactional(readOnly = true)
-        public List<AttemptResponse> getAttemptsBySession(Long sessionId) {
-                return attemptRepository
-                                .findBySessionIdOrderByRecordedAtAsc(sessionId)
-                                .stream()
-                                .map(this::toAttemptResponse)
-                                .collect(Collectors.toList());
+    public AttemptService(AttemptRepository attemptRepository, SessionRepository sessionRepository,
+            ExerciseRepository exerciseRepository, GeminiService geminiService, VoiceDiaryService voiceDiary,
+            DtoMapper mapper,
+            PlatformTransactionManager txManager) {
+        this.attemptRepository = attemptRepository;
+        this.sessionRepository = sessionRepository;
+        this.exerciseRepository = exerciseRepository;
+        this.geminiService = geminiService;
+        this.voiceDiary = voiceDiary;
+        this.mapper = mapper;
+        this.readTx = new TransactionTemplate(txManager);
+        this.readTx.setReadOnly(true);
+        this.writeTx = new TransactionTemplate(txManager);
+    }
+
+    @Transactional(readOnly = true)
+    public List<AttemptResponse> getAttemptsBySession(Long sessionId) {
+        if (!sessionRepository.existsById(sessionId)) {
+            throw ResourceNotFoundException.of("Session", sessionId);
+        }
+        return attemptRepository.findBySessionIdOrdered(sessionId).stream().map(mapper::toAttempt).toList();
+    }
+
+    private record Target(Long childId, Language language, LevelContent content) {
+    }
+
+    public AttemptResponse submitAttempt(Long sessionId, SubmitAttemptRequest request) {
+        int level = request.levelOrDefault();
+
+        // 1. Validate and resolve what the child had to say.
+        Target target = readTx.execute(status -> {
+            Session session = sessionRepository.findById(sessionId)
+                    .orElseThrow(() -> ResourceNotFoundException.of("Session", sessionId));
+            if (!session.isOpen()) {
+                throw new IllegalStateException("Session " + sessionId + " is " + session.getStatus());
+            }
+            Exercise exercise = session.getSessionExercises().stream()
+                    .map(SessionExercise::getExercise)
+                    .filter(e -> e.getId().equals(request.exerciseId()))
+                    .findFirst()
+                    .orElseThrow(() -> new IllegalArgumentException(
+                            "Exercise " + request.exerciseId() + " is not part of session " + sessionId));
+            Language lang = session.effectiveLanguage();
+            return new Target(session.getChildId(), lang, exercise.levelFor(lang, level));
+        });
+
+        // 2. Transcript score (free, instant).
+        String transcript = request.transcript() == null ? null : request.transcript().trim();
+        BigDecimal transcriptScore = transcript == null || transcript.isEmpty()
+                ? null
+                : Scoring.similarity(transcript, target.content().text());
+
+        // 3. AI evaluation (optional, slow, paid).
+        Optional<GeminiService.SpeechEvaluation> ai = Optional.empty();
+        byte[] audio = request.audioBase64() == null || request.audioBase64().isBlank()
+                ? null : decodeAudio(request.audioBase64());
+        if (request.wantsEvaluation() && audio != null) {
+            ai = geminiService.evaluatePronunciation(audio, request.audioMimeType(),
+                    target.content().text(), target.language(), transcript);
         }
 
-        // ── POST submit one attempt ────────────────────────────────────────────────
-        @Transactional
-        public AttemptResponse submitAttempt(Long sessionId, SubmitAttemptRequest request) {
-                Session session = sessionRepository.findById(sessionId)
-                                .orElseThrow(() -> new EntityNotFoundException("Session not found: " + sessionId));
+        BigDecimal finalScore = ai.map(GeminiService.SpeechEvaluation::score).orElse(transcriptScore);
+        Boolean passed = finalScore == null ? Boolean.FALSE : Scoring.passed(finalScore);
+        Optional<GeminiService.SpeechEvaluation> evaluation = ai;
 
-                Exercise exercise = exerciseRepository.findById(request.getExerciseId())
-                                .orElseThrow(() -> new EntityNotFoundException(
-                                                "Exercise not found: " + request.getExerciseId()));
+        // 4. Persist.
+        AttemptResponse saved = writeTx.execute(status -> {
+            Session session = sessionRepository.getReferenceById(sessionId);
+            Exercise exercise = exerciseRepository.getReferenceById(request.exerciseId());
+            short attemptNumber = (short) (attemptRepository.findMaxAttemptNumber(sessionId,
+                    request.exerciseId()) + 1);
 
-                Short nextNumber = (short) (attemptRepository
-                                .findMaxAttemptNumber(sessionId, request.getExerciseId()) + 1);
+            Attempt attempt = Attempt.builder()
+                    .session(session)
+                    .exercise(exercise)
+                    .attemptNumber(attemptNumber)
+                    .level((short) level)
+                    .language(target.language())
+                    .targetText(truncate(target.content().text(), 255))
+                    .transcript(transcript)
+                    .transcriptScore(transcriptScore)
+                    .aiScore(evaluation.map(GeminiService.SpeechEvaluation::score).orElse(null))
+                    .accuracyScore(finalScore)
+                    .heardText(evaluation.map(e -> truncate(e.heard(), 255)).orElse(null))
+                    .aiFeedback(evaluation.map(GeminiService.SpeechEvaluation::feedback)
+                            .filter(f -> !f.isBlank()).orElse(null))
+                    .aiTip(evaluation.map(e -> truncate(e.tip(), 255)).filter(t -> !t.isBlank()).orElse(null))
+                    .evaluatedAt(evaluation.isPresent() ? LocalDateTime.now() : null)
+                    .passed(passed)
+                    .build();
 
-                BigDecimal accuracy = resolveAccuracy(request, exercise.getTargetWord());
-                Boolean passed = accuracy != null
-                                ? accuracy.compareTo(new BigDecimal("70.00")) >= 0
-                                : null;
+            attempt = attemptRepository.save(attempt);
+            log.debug("Attempt #{} session={} exercise={} L{} transcript={} ai={} final={} passed={}",
+                    attemptNumber, sessionId, request.exerciseId(), level, transcriptScore,
+                    attempt.getAiScore(), finalScore, passed);
+            return mapper.toAttempt(attempt);
+        });
 
-                Attempt attempt = Attempt.builder()
-                                .session(session)
-                                .exercise(exercise)
-                                .attemptNumber(nextNumber)
-                                .transcript(request.getTranscript())
-                                .audioUrl(request.getAudioUrl())
-                                .accuracyScore(accuracy)
-                                .passed(passed)
-                                .build();
-
-                attempt = attemptRepository.save(attempt);
-                log.debug("Saved attempt #{} session={} exercise='{}' accuracy={} passed={}",
-                                nextNumber, sessionId, exercise.getTargetWord(), accuracy, passed);
-
-                return toAttemptResponse(attempt);
+        // 5. Voice diary (opt-in; never fails the attempt).
+        if (audio != null && saved != null) {
+            voiceDiary.consider(target.childId(), request.exerciseId(), level, target.language(), saved.id(),
+                    finalScore, target.content().text(), audio, request.audioMimeType());
         }
+        return saved;
+    }
 
-        // ── Helpers ───────────────────────────────────────────────────────────────
-
-        private BigDecimal resolveAccuracy(SubmitAttemptRequest request, String targetWord) {
-                if (request.getAccuracyScore() != null)
-                        return request.getAccuracyScore();
-                if (request.getTranscript() != null && !request.getTranscript().isBlank()) {
-                        return computeSimpleAccuracy(request.getTranscript().trim(), targetWord.trim());
-                }
-                return null;
+    private static byte[] decodeAudio(String base64) {
+        String data = base64;
+        int comma = data.indexOf(',');
+        if (data.startsWith("data:") && comma > 0) {
+            data = data.substring(comma + 1);
         }
-
-        private BigDecimal computeSimpleAccuracy(String transcript, String target) {
-                String t = transcript.toLowerCase();
-                String w = target.toLowerCase();
-                if (t.equals(w))
-                        return new BigDecimal("100.00");
-                int matches = 0;
-                int maxLen = Math.max(t.length(), w.length());
-                for (int i = 0; i < Math.min(t.length(), w.length()); i++) {
-                        if (t.charAt(i) == w.charAt(i))
-                                matches++;
-                }
-                return BigDecimal.valueOf((double) matches / maxLen * 100)
-                                .setScale(2, RoundingMode.HALF_UP);
+        try {
+            return Base64.getDecoder().decode(data.replaceAll("\\s", ""));
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("audioBase64 is not valid base64");
         }
+    }
 
-        public AttemptResponse toAttemptResponse(Attempt attempt) {
-                return AttemptResponse.builder()
-                                .id(attempt.getId())
-                                .sessionId(attempt.getSession().getId())
-                                .exerciseId(attempt.getExercise().getId())
-                                .targetWord(attempt.getExercise().getTargetWord())
-                                .nativeWord(attempt.getExercise().getNativeWord())
-                                .attemptNumber(attempt.getAttemptNumber())
-                                .transcript(attempt.getTranscript())
-                                .audioUrl(attempt.getAudioUrl())
-                                .accuracyScore(attempt.getAccuracyScore())
-                                .aiFeedback(attempt.getAiFeedback())
-                                .aiFeedbackAudioUrl(attempt.getAiFeedbackAudioUrl())
-                                .passed(attempt.getPassed())
-                                .recordedAt(attempt.getRecordedAt())
-                                .evaluatedAt(attempt.getEvaluatedAt())
-                                .build();
-        }
+    private static String truncate(String s, int max) {
+        return s == null || s.length() <= max ? s : s.substring(0, max);
+    }
 }

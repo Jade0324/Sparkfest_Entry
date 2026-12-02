@@ -1,27 +1,33 @@
 package com.sparkfest.backend.dtos.dictionary;
 
+import com.sparkfest.backend.dtos.progress.LevelProgressResponse;
 import lombok.Builder;
-import lombok.Data;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
-@Data
 @Builder
-public class DictionaryEntryResponse {
-
-    private Long exerciseId;
-    private String targetWord;
-    private String nativeWord;
-    private String phonemeFocus;
-    private Short difficulty;
-    private String mediaUrl;
-    private long attemptCount;
-    private BigDecimal bestAccuracy;
-    private BigDecimal latestAccuracy;
-    private String latestTranscript; // what the child last said
-    private boolean mastered;
-    private LocalDateTime lastAttemptedAt;
-
-    // HIGH (<60%) → MEDIUM (60-79%) → LOW (≥80%)
-    private String priority;
+public record DictionaryEntryResponse(
+        Long exerciseId,
+        String targetWord,
+        String word,
+        String nativeWord,
+        String category,
+        String emoji,
+        String imageUrl,
+        Short difficulty,
+        String phonemeFocus,
+        /** NEW (never tried) · LEARNING · MASTERED (all 3 levels passed). */
+        String status,
+        /** HIGH · MEDIUM · LOW practice priority, null for NEW. */
+        String priority,
+        int attemptCount,
+        BigDecimal bestScore,
+        BigDecimal latestScore,
+        String latestTranscript,
+        String latestFeedback,
+        String latestTip,
+        LocalDateTime lastAttemptedAt,
+        List<LevelProgressResponse> levels) {
 }

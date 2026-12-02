@@ -1,0 +1,533 @@
+[
+  {
+    "id": "animal-friends",
+    "category": "Animals",
+    "emoji": "🌳",
+    "title": {
+      "EN": "LORO Meets the Animals",
+      "TL": "Mga Kaibigang Hayop ni LORO"
+    },
+    "pages": [
+      {
+        "en": "One sunny morning, LORO flew out of the nest to find some friends.",
+        "tl": "Isang maaraw na umaga, lumipad si LORO para maghanap ng mga kaibigan.",
+        "scene": {
+          "bg": "meadow",
+          "loro": {
+            "pose": "fly",
+            "x": 40,
+            "y": 8,
+            "w": 30
+          },
+          "props": [
+            {
+              "k": "tree",
+              "x": 2,
+              "y": 22,
+              "w": 40
+            },
+            {
+              "k": "flower",
+              "x": 82,
+              "y": 60,
+              "w": 12
+            }
+          ]
+        }
+      },
+      {
+        "en": "Woof woof! Running in the grass, LORO saw a… {}",
+        "tl": "Aw aw! Tumatakbo sa damuhan, nakita ni LORO ang isang… {}",
+        "word": "Dog",
+        "scene": {
+          "bg": "meadow",
+          "loro": {
+            "pose": "curious",
+            "x": 4,
+            "y": 36,
+            "w": 30
+          },
+          "props": [
+            {
+              "k": "bush",
+              "x": 74,
+              "y": 59,
+              "w": 22
+            },
+            {
+              "k": "tree",
+              "x": 70,
+              "y": 0,
+              "w": 34
+            }
+          ],
+          "word": {
+            "x": 52,
+            "y": 38,
+            "w": 36
+          }
+        }
+      },
+      {
+        "en": "Meow! Sleeping on a warm roof was a… {}",
+        "tl": "Miyaw! Natutulog sa mainit na bubong ang isang… {}",
+        "word": "Cat",
+        "scene": {
+          "bg": "meadow",
+          "loro": {
+            "pose": "perch",
+            "x": 4,
+            "y": 40,
+            "w": 28
+          },
+          "props": [
+            {
+              "k": "house",
+              "x": 44,
+              "y": 26,
+              "w": 50
+            }
+          ],
+          "word": {
+            "x": 56,
+            "y": 4,
+            "w": 26
+          }
+        }
+      },
+      {
+        "en": "Hop, hop, hop! Eating a carrot was a… {}",
+        "tl": "Talon, talon, talon! Kumakain ng karot ang isang… {}",
+        "word": "Rabbit",
+        "scene": {
+          "bg": "meadow",
+          "loro": {
+            "pose": "curious",
+            "x": 4,
+            "y": 38,
+            "w": 28
+          },
+          "props": [
+            {
+              "k": "bush",
+              "x": 70,
+              "y": 58,
+              "w": 20
+            },
+            {
+              "k": "carrot",
+              "x": 78,
+              "y": 70,
+              "w": 16,
+              "front": true
+            }
+          ],
+          "word": {
+            "x": 50,
+            "y": 40,
+            "w": 32
+          }
+        }
+      },
+      {
+        "en": "Splash! In the blue pond swam a… {}",
+        "tl": "Splash! Lumalangoy sa asul na lawa ang isang… {}",
+        "word": "Fish",
+        "scene": {
+          "bg": "pond",
+          "loro": {
+            "pose": "fly",
+            "x": 4,
+            "y": 6,
+            "w": 26
+          },
+          "props": [
+            {
+              "k": "lilypad",
+              "x": 14,
+              "y": 74,
+              "w": 22
+            }
+          ],
+          "word": {
+            "x": 46,
+            "y": 56,
+            "w": 28
+          }
+        }
+      },
+      {
+        "en": "Ribbit! On a big green leaf sat a… {}",
+        "tl": "Kokak! Nakaupo sa malaking berdeng dahon ang isang… {}",
+        "word": "Frog",
+        "scene": {
+          "bg": "pond",
+          "loro": {
+            "pose": "perch",
+            "x": 4,
+            "y": 30,
+            "w": 26
+          },
+          "props": [
+            {
+              "k": "lilypad",
+              "x": 41,
+              "y": 41,
+              "w": 36
+            }
+          ],
+          "word": {
+            "x": 46,
+            "y": 44,
+            "w": 26
+          }
+        }
+      },
+      {
+        "en": "Then all the friends sang together. What a happy day!",
+        "tl": "Pagkatapos, sabay-sabay na kumanta ang magkakaibigan. Ang saya ng araw!",
+        "scene": {
+          "bg": "meadow",
+          "loro": {
+            "pose": "sing",
+            "x": 36,
+            "y": 2,
+            "w": 30
+          },
+          "cast": [
+            "dog",
+            "cat",
+            "rabbit",
+            "fish",
+            "frog"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "fruit-basket",
+    "category": "Fruits",
+    "emoji": "🧺",
+    "title": {
+      "EN": "LORO's Fruit Basket",
+      "TL": "Ang Basket ng Prutas ni LORO"
+    },
+    "pages": [
+      {
+        "en": "LORO is hungry! Let's fill the basket with yummy fruit.",
+        "tl": "Gutom na si LORO! Punuin natin ang basket ng masasarap na prutas.",
+        "scene": {
+          "bg": "room",
+          "loro": {
+            "pose": "curious",
+            "x": 2,
+            "y": 30,
+            "w": 32
+          },
+          "props": [
+            {
+              "k": "table",
+              "x": 44,
+              "y": 20,
+              "w": 52
+            },
+            {
+              "k": "basket",
+              "x": 58,
+              "y": 24,
+              "w": 28
+            }
+          ]
+        }
+      },
+      {
+        "en": "First, a round red… {}",
+        "tl": "Una, isang bilog at pulang… {}",
+        "word": "Apple",
+        "scene": {
+          "bg": "meadow",
+          "loro": {
+            "pose": "fly",
+            "x": 2,
+            "y": 10,
+            "w": 28
+          },
+          "props": [
+            {
+              "k": "tree",
+              "x": 44,
+              "y": 0,
+              "w": 54
+            }
+          ],
+          "word": {
+            "x": 60,
+            "y": 26,
+            "w": 22
+          }
+        }
+      },
+      {
+        "en": "Next, a long yellow… {}",
+        "tl": "Sunod, isang mahaba at dilaw na… {}",
+        "word": "Banana",
+        "scene": {
+          "bg": "jungle",
+          "loro": {
+            "pose": "curious",
+            "x": 4,
+            "y": 34,
+            "w": 30
+          },
+          "word": {
+            "x": 52,
+            "y": 36,
+            "w": 34
+          },
+          "props": [
+            {
+              "k": "bush",
+              "x": 73,
+              "y": 56,
+              "w": 21
+            }
+          ]
+        }
+      },
+      {
+        "en": "Then, a sweet and juicy… {}",
+        "tl": "Tapos, isang matamis at makatas na… {}",
+        "word": "Mango",
+        "scene": {
+          "bg": "beach",
+          "loro": {
+            "pose": "perch",
+            "x": 4,
+            "y": 36,
+            "w": 28
+          },
+          "props": [
+            {
+              "k": "tree",
+              "x": 46,
+              "y": 4,
+              "w": 50
+            }
+          ],
+          "word": {
+            "x": 58,
+            "y": 28,
+            "w": 24
+          }
+        }
+      },
+      {
+        "en": "Look! A bunch of purple… {}",
+        "tl": "Tingnan mo! Isang kumpol ng lilang… {}",
+        "word": "Grapes",
+        "scene": {
+          "bg": "jungle",
+          "loro": {
+            "pose": "wow",
+            "x": 4,
+            "y": 34,
+            "w": 30
+          },
+          "word": {
+            "x": 54,
+            "y": 34,
+            "w": 30
+          },
+          "props": [
+            {
+              "k": "bush",
+              "x": 73,
+              "y": 51,
+              "w": 19
+            }
+          ]
+        }
+      },
+      {
+        "en": "Crunch, munch! Thank you for sharing, friend!",
+        "tl": "Nam, nam, nam! Salamat sa pagbabahagi, kaibigan!",
+        "scene": {
+          "bg": "room",
+          "loro": {
+            "pose": "laugh",
+            "x": 2,
+            "y": 28,
+            "w": 32
+          },
+          "props": [
+            {
+              "k": "table",
+              "x": 40,
+              "y": 15,
+              "w": 58
+            }
+          ],
+          "cast": [
+            "apple",
+            "banana",
+            "mango",
+            "grapes"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "busy-day",
+    "category": "Things",
+    "emoji": "🏡",
+    "title": {
+      "EN": "LORO's Busy Day",
+      "TL": "Ang Abalang Araw ni LORO"
+    },
+    "pages": [
+      {
+        "en": "Good morning! LORO wakes up in a cozy little… {}",
+        "tl": "Magandang umaga! Gumising si LORO sa isang maliit at maaliwalas na… {}",
+        "word": "House",
+        "scene": {
+          "bg": "meadow",
+          "loro": {
+            "pose": "hello",
+            "x": 2,
+            "y": 36,
+            "w": 30
+          },
+          "props": [
+            {
+              "k": "sun",
+              "x": 76,
+              "y": 2,
+              "w": 20
+            }
+          ],
+          "word": {
+            "x": 40,
+            "y": 12,
+            "w": 52
+          }
+        }
+      },
+      {
+        "en": "LORO is thirsty. Gulp, gulp! LORO drinks some… {}",
+        "tl": "Nauuhaw si LORO. Glug, glug! Uminom si LORO ng… {}",
+        "word": "Water",
+        "scene": {
+          "bg": "room",
+          "loro": {
+            "pose": "curious",
+            "x": 2,
+            "y": 32,
+            "w": 32
+          },
+          "props": [
+            {
+              "k": "table",
+              "x": 42,
+              "y": 18,
+              "w": 54
+            }
+          ],
+          "word": {
+            "x": 56,
+            "y": 28,
+            "w": 26
+          }
+        }
+      },
+      {
+        "en": "Time to play! LORO kicks a bouncy… {}",
+        "tl": "Oras na para maglaro! Sinipa ni LORO ang isang… {}",
+        "word": "Ball",
+        "scene": {
+          "bg": "meadow",
+          "loro": {
+            "pose": "cheer",
+            "x": 4,
+            "y": 24,
+            "w": 32
+          },
+          "word": {
+            "x": 60,
+            "y": 52,
+            "w": 26
+          }
+        }
+      },
+      {
+        "en": "Beep beep! Here comes a shiny red… {}",
+        "tl": "Beep beep! Paparating ang isang makintab na pulang… {}",
+        "word": "Car",
+        "scene": {
+          "bg": "meadow",
+          "loro": {
+            "pose": "wow",
+            "x": 2,
+            "y": 30,
+            "w": 30
+          },
+          "word": {
+            "x": 42,
+            "y": 44,
+            "w": 52
+          }
+        }
+      },
+      {
+        "en": "At bedtime, LORO opens a big… {}",
+        "tl": "Sa oras ng pagtulog, binuksan ni LORO ang isang malaking… {}",
+        "word": "Book",
+        "scene": {
+          "bg": "night",
+          "loro": {
+            "pose": "perch",
+            "x": 2,
+            "y": 36,
+            "w": 30
+          },
+          "props": [
+            {
+              "k": "table",
+              "x": 40,
+              "y": 17,
+              "w": 56
+            }
+          ],
+          "word": {
+            "x": 52,
+            "y": 14,
+            "w": 36
+          }
+        }
+      },
+      {
+        "en": "Good night, friend! See you tomorrow!",
+        "tl": "Magandang gabi, kaibigan! Kita tayo bukas!",
+        "scene": {
+          "bg": "night",
+          "loro": {
+            "pose": "sleep",
+            "x": 34,
+            "y": 30,
+            "w": 34
+          },
+          "props": [
+            {
+              "k": "nest",
+              "x": 30,
+              "y": 40,
+              "w": 40,
+              "front": true
+            }
+          ]
+        }
+      }
+    ]
+  }
+]

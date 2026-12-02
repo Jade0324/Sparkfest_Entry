@@ -10,6 +10,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+/** One practice run for a child over an ordered list of exercises. */
 @Entity
 @Table(name = "sessions")
 @Getter
@@ -35,6 +36,18 @@ public class Session {
     @Builder.Default
     private SessionStatus status = SessionStatus.PENDING;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "language", length = 4)
+    private Language language;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "mode", length = 12)
+    private SessionMode mode;
+
+    /** 0–3 stars awarded on completion. */
+    @Column(name = "stars")
+    private Short stars;
+
     @Column(name = "started_at")
     private LocalDateTime startedAt;
 
@@ -53,6 +66,7 @@ public class Session {
     private List<SessionExercise> sessionExercises = new ArrayList<>();
 
     @OneToMany(mappedBy = "session", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @OrderBy("id ASC")
     @Builder.Default
     private List<Attempt> attempts = new ArrayList<>();
 
@@ -69,13 +83,32 @@ public class Session {
         this.startedAt = LocalDateTime.now();
     }
 
-    public void complete(BigDecimal computedScore) {
+    public void complete(BigDecimal computedScore, short earnedStars) {
         this.status = SessionStatus.COMPLETED;
         this.completedAt = LocalDateTime.now();
         this.totalScore = computedScore;
+        this.stars = earnedStars;
+    }
+
+    public void cancel() {
+        this.status = SessionStatus.CANCELLED;
+        this.completedAt = LocalDateTime.now();
+    }
+
+    public boolean isOpen() {
+        return status == SessionStatus.IN_PROGRESS || status == SessionStatus.PENDING;
+    }
+
+    public Language effectiveLanguage() {
+        return Language.orDefault(language);
     }
 
     public enum SessionStatus {
         PENDING, IN_PROGRESS, COMPLETED, CANCELLED
+    }
+
+    /** MANUAL = child picked the words; SMART = "Practice for me" picked them. */
+    public enum SessionMode {
+        MANUAL, SMART
     }
 }

@@ -1,188 +1,164 @@
 package com.sparkfest.backend.services;
 
-import com.sparkfest.backend.dtos.attempt.AttemptResponse;
-import com.sparkfest.backend.dtos.exercise.ExerciseResponse;
-import com.sparkfest.backend.dtos.exercise.SessionExerciseResponse;
 import com.sparkfest.backend.dtos.session.SessionDetailResponse;
 import com.sparkfest.backend.dtos.session.SessionSummaryResponse;
 import com.sparkfest.backend.dtos.session.StartSessionRequest;
 import com.sparkfest.backend.exceptions.ResourceNotFoundException;
-import com.sparkfest.backend.models.Attempt;
-import com.sparkfest.backend.models.Exercise;
-import com.sparkfest.backend.models.Session;
-import com.sparkfest.backend.models.SessionExercise;
+import com.sparkfest.backend.mappers.DtoMapper;
+import com.sparkfest.backend.models.*;
+import com.sparkfest.backend.repositories.AttemptRepository;
 import com.sparkfest.backend.repositories.ExerciseRepository;
 import com.sparkfest.backend.repositories.SessionRepository;
+import com.sparkfest.backend.support.Scoring;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.List;
-import java.util.Map;
+import java.time.LocalDate;
+import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class SessionService {
 
-        private final SessionRepository sessionRepository;
-        private final ExerciseRepository exerciseRepository;
+    static final int DEFAULT_SMART_COUNT = 3;
 
-        @Transactional
-        public SessionDetailResponse startSession(StartSessionRequest request) {
+    private final SessionRepository sessionRepository;
+    private final ExerciseRepository exerciseRepository;
+    private final AttemptRepository attemptRepository;
+    private final ChildService childService;
+    private final ProgressService progressService;
+    private final DtoMapper mapper;
 
-                List<Exercise> exercises = exerciseRepository.findAllById(request.getExerciseIds());
+    @Transactional
+    public SessionDetailResponse startSession(StartSessionRequest request) {
+        Child child = childService.requireActive(request.childId());
+        Language language = request.language() != null ? request.language() : child.effectiveLanguage();
 
-                if (exercises.size() != request.getExerciseIds().size()) {
-                        throw new ResourceNotFoundException("One or more exercise IDs do not exist");
-                }
+        List<Long> ids = request.exerciseIds() == null ? List.of()
+                : request.exerciseIds().stream().filter(Objects::nonNull).distinct().toList();
 
-                Map<Long, Exercise> exerciseById = exercises.stream()
-                                .collect(Collectors.toMap(Exercise::getId, e -> e));
-
-                Session session = Session.builder()
-                                .childId(request.getChildId())
-                                .build();
-
-                session.start();
-
-                List<Long> orderedIds = request.getExerciseIds();
-                for (short i = 0; i < orderedIds.size(); i++) {
-                        Exercise exercise = exerciseById.get(orderedIds.get(i));
-
-                        SessionExercise sessionExercise = SessionExercise.builder()
-                                        .session(session)
-                                        .exercise(exercise)
-                                        .sequenceOrder(i)
-                                        .build();
-
-                        session.getSessionExercises().add(sessionExercise);
-                }
-
-                Session saved = sessionRepository.save(session);
-                return toDetailResponse(saved);
+        List<Exercise> exercises;
+        Session.SessionMode mode;
+        if (ids.isEmpty()) {
+            mode = Session.SessionMode.SMART;
+            int count = request.count() == null ? DEFAULT_SMART_COUNT : request.count();
+            exercises = progressService.recommend(child.getId(), language, count, null);
+            if (exercises.isEmpty()) {
+                throw new IllegalStateException("There are no exercises to practise yet");
+            }
+        } else {
+            mode = Session.SessionMode.MANUAL;
+            Map<Long, Exercise> byId = exerciseRepository.findAllById(ids).stream()
+                    .collect(Collectors.toMap(Exercise::getId, Function.identity()));
+            List<Long> missing = ids.stream().filter(id -> !byId.containsKey(id)).toList();
+            if (!missing.isEmpty()) {
+                throw new ResourceNotFoundException("Exercise(s) not found: " + missing);
+            }
+            exercises = ids.stream().map(byId::get).toList();
         }
 
-        @Transactional(readOnly = true)
-        public SessionDetailResponse getSession(Long sessionId) {
-                Session session = sessionRepository.findById(sessionId)
-                                .orElseThrow(() -> ResourceNotFoundException.of("Session", sessionId));
-                return toDetailResponse(session);
+        // One open session per child: leaving a session half-way abandons it.
+        sessionRepository.findByChildIdAndStatusIn(child.getId(),
+                List.of(Session.SessionStatus.IN_PROGRESS, Session.SessionStatus.PENDING))
+                .forEach(Session::cancel);
+
+        Session session = Session.builder()
+                .childId(child.getId())
+                .language(language)
+                .mode(mode)
+                .build();
+        session.start();
+        for (short i = 0; i < exercises.size(); i++) {
+            session.getSessionExercises().add(SessionExercise.builder()
+                    .session(session)
+                    .exercise(exercises.get(i))
+                    .sequenceOrder(i)
+                    .build());
+        }
+        return mapper.toSessionDetail(sessionRepository.save(session));
+    }
+
+    @Transactional(readOnly = true)
+    public SessionDetailResponse getSession(Long sessionId) {
+        return mapper.toSessionDetail(require(sessionId));
+    }
+
+    @Transactional
+    public SessionSummaryResponse completeSession(Long sessionId) {
+        Session session = require(sessionId);
+        if (session.getStatus() == Session.SessionStatus.COMPLETED) {
+            throw new IllegalStateException("Session is already completed");
+        }
+        if (session.getStatus() == Session.SessionStatus.CANCELLED) {
+            throw new IllegalStateException("Session was cancelled");
         }
 
-        @Transactional
-        public SessionSummaryResponse completeSession(Long sessionId) {
-                Session session = sessionRepository.findById(sessionId)
-                                .orElseThrow(() -> ResourceNotFoundException.of("Session", sessionId));
+        List<Attempt> attempts = session.getAttempts();
+        BigDecimal mean = meanScore(attempts);
+        short stars = Scoring.stars(mean, attempts.size());
+        session.complete(mean, stars);
 
-                if (session.getStatus() == Session.SessionStatus.COMPLETED) {
-                        throw new IllegalStateException("Session is already completed");
-                }
+        List<Exercise> exercises = session.getSessionExercises().stream()
+                .map(SessionExercise::getExercise).toList();
+        Language lang = session.effectiveLanguage();
 
-                BigDecimal computedScore = computeTotalScore(session);
-                session.complete(computedScore);
+        Set<Long> exerciseIds = exercises.stream().map(Exercise::getId).collect(Collectors.toSet());
+        Set<Long> masteredBefore = masteredIds(session.getChildId(), lang, session.getId(), exerciseIds);
+        Set<Long> masteredNow = masteredIds(session.getChildId(), lang, null, exerciseIds);
+        List<String> newlyMastered = exercises.stream()
+                .filter(e -> masteredNow.contains(e.getId()) && !masteredBefore.contains(e.getId()))
+                .map(e -> e.displayWord(lang))
+                .toList();
 
-                Session saved = sessionRepository.save(session);
+        Set<LocalDate> days = attemptRepository.findAllByChildId(session.getChildId()).stream()
+                .map(a -> a.getRecordedAt().toLocalDate()).collect(Collectors.toSet());
 
-                return SessionSummaryResponse.builder()
-                                .id(saved.getId())
-                                .status(saved.getStatus().name())
-                                .completedAt(saved.getCompletedAt())
-                                .totalScore(saved.getTotalScore())
-                                .build();
+        return mapper.toSessionSummaryBuilder(session, exercises, attempts.size())
+                .newlyMastered(newlyMastered)
+                .currentStreak(Scoring.currentStreak(days, LocalDate.now()))
+                .build();
+    }
+
+    /** The child left mid-way. Completed sessions cannot be cancelled. */
+    @Transactional
+    public SessionDetailResponse cancelSession(Long sessionId) {
+        Session session = require(sessionId);
+        if (session.getStatus() == Session.SessionStatus.COMPLETED) {
+            throw new IllegalStateException("Session is already completed");
         }
-
-        // ── Helpers ────────────────────────────────────────────
-
-        private BigDecimal computeTotalScore(Session session) {
-                List<Attempt> attempts = session.getAttempts();
-
-                if (attempts.isEmpty()) {
-                        return BigDecimal.ZERO;
-                }
-
-                long scoredCount = attempts.stream()
-                                .filter(a -> a.getAccuracyScore() != null)
-                                .count();
-
-                if (scoredCount == 0) {
-                        return BigDecimal.ZERO;
-                }
-
-                BigDecimal sum = attempts.stream()
-                                .map(Attempt::getAccuracyScore)
-                                .filter(score -> score != null)
-                                .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-                return sum.divide(BigDecimal.valueOf(scoredCount), 2, RoundingMode.HALF_UP);
+        if (session.isOpen()) {
+            session.cancel();
         }
+        return mapper.toSessionDetail(session);
+    }
 
-        private SessionDetailResponse toDetailResponse(Session session) {
-                List<SessionExerciseResponse> exerciseResponses = session.getSessionExercises().stream()
-                                .map(this::toSessionExerciseResponse)
-                                .collect(Collectors.toList());
+    // ── Helpers ────────────────────────────────────────────
 
-                List<AttemptResponse> attemptResponses = session.getAttempts().stream()
-                                .map(this::toAttemptResponse)
-                                .collect(Collectors.toList());
+    Session require(Long sessionId) {
+        return sessionRepository.findById(sessionId)
+                .orElseThrow(() -> ResourceNotFoundException.of("Session", sessionId));
+    }
 
-                return SessionDetailResponse.builder()
-                                .id(session.getId())
-                                .childId(session.getChildId())
-                                .status(session.getStatus().name())
-                                .startedAt(session.getStartedAt())
-                                .completedAt(session.getCompletedAt())
-                                .totalScore(session.getTotalScore())
-                                .exercises(exerciseResponses)
-                                .attempts(attemptResponses)
-                                .build();
+    static BigDecimal meanScore(List<Attempt> attempts) {
+        List<BigDecimal> scores = attempts.stream().map(Attempt::getAccuracyScore)
+                .filter(Objects::nonNull).toList();
+        if (scores.isEmpty()) {
+            return BigDecimal.ZERO.setScale(2);
         }
+        return scores.stream().reduce(BigDecimal.ZERO, BigDecimal::add)
+                .divide(BigDecimal.valueOf(scores.size()), 2, RoundingMode.HALF_UP);
+    }
 
-        private SessionExerciseResponse toSessionExerciseResponse(SessionExercise sessionExercise) {
-                Exercise exercise = sessionExercise.getExercise();
-
-                ExerciseResponse exerciseResponse = ExerciseResponse.builder()
-                                .id(exercise.getId())
-                                .targetWord(exercise.getTargetWord())
-                                .phonemeFocus(exercise.getPhonemeFocus())
-                                .difficulty(exercise.getDifficulty())
-                                .mediaUrl(exercise.getMediaUrl())
-                                .instructions(exercise.getInstructions())
-                                .level1Prompt(exercise.getLevel1Prompt())
-                                .level1Text(exercise.getLevel1Text())
-                                .level1ImageUrl(exercise.getLevel1ImageUrl())
-                                .level2Prompt(exercise.getLevel2Prompt())
-                                .level2Text(exercise.getLevel2Text())
-                                .level2ImageUrl(exercise.getLevel2ImageUrl())
-                                .level3Prompt(exercise.getLevel3Prompt())
-                                .level3Text(exercise.getLevel3Text())
-                                .level3ImageUrl(exercise.getLevel3ImageUrl())
-                                .build();
-
-                return SessionExerciseResponse.builder()
-                                .sequenceOrder(sessionExercise.getSequenceOrder())
-                                .exercise(exerciseResponse)
-                                .build();
-        }
-
-        private AttemptResponse toAttemptResponse(Attempt attempt) {
-                return AttemptResponse.builder()
-                                .id(attempt.getId())
-                                .sessionId(attempt.getSession().getId())
-                                .exerciseId(attempt.getExercise().getId())
-                                .targetWord(attempt.getExercise().getTargetWord())
-                                .nativeWord(attempt.getExercise().getNativeWord())
-                                .attemptNumber(attempt.getAttemptNumber())
-                                .transcript(attempt.getTranscript())
-                                .audioUrl(attempt.getAudioUrl())
-                                .accuracyScore(attempt.getAccuracyScore())
-                                .aiFeedback(attempt.getAiFeedback())
-                                .aiFeedbackAudioUrl(attempt.getAiFeedbackAudioUrl())
-                                .passed(attempt.getPassed())
-                                .recordedAt(attempt.getRecordedAt())
-                                .evaluatedAt(attempt.getEvaluatedAt())
-                                .build();
-        }
+    private Set<Long> masteredIds(Long childId, Language lang, Long excludeSessionId, Set<Long> among) {
+        return progressService.wordProgress(childId, lang, excludeSessionId).stream()
+                .filter(w -> among.contains(w.exercise().getId()))
+                .filter(w -> w.status() == ProgressService.WordStatus.MASTERED)
+                .map(w -> w.exercise().getId())
+                .collect(Collectors.toSet());
+    }
 }
